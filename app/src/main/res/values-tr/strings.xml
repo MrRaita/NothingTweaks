@@ -254,7 +254,7 @@
     <string name="module_list_title">Modüller</string>
     <string name="module_list_summary">Yüklü Xposed modüllerine hızlıca erişin.</string>
     <string name="module_long_press_title">Basılı tutunca kapsamı aç</string>
-    <string name="module_long_press_summary">Root gerekir. Modülü basılı tutunca Vector ya da LSPosed açılır</string>
+    <string name="module_long_press_summary">Root gerekir. Modülü basılı tutunca kapsamını düzenleyin</string>
     <string name="module_list_show_no_ui">Arayüzü olmayan modülleri göster</string>
     <string name="module_list_hide_no_ui">Arayüzü olmayan modülleri gizle</string>
     <string name="module_filter_title">Uygulama listesinde modül filtresi</string>
@@ -269,4 +269,13 @@
     <string name="apps_hide_no_ui">Arayüzü olmayan uygulamaları gizle</string>
     <string name="module_manager_title">Modül yöneticisi düğmesi</string>
     <string name="module_manager_summary">Root gerekir. Modüller ekranına Vector ya da LSPosed düğmesi ekler</string>
+    <string name="module_scope_enabled">Modül etkin</string>
+    <string name="module_scope_recommended">Önerilen</string>
+    <string name="module_scope_in">Kapsamda</string>
+    <string name="module_scope_all">Tüm uygulamalar</string>
+    <string name="module_scope_system">Sistem çerçevesi</string>
+    <string name="module_scope_confirm">Sistem kapsamını değiştirmek bootloop yapabilir. Devam edilsin mi?</string>
+    <string name="module_scope_on">Açık</string>
+    <string name="module_scope_off">Kapalı</string>
+    <string name="module_scope_apps">Uygulamalar</string>
 </resources>

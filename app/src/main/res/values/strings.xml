@@ -254,7 +254,7 @@
     <string name="module_list_title">Modules</string>
     <string name="module_list_summary">Quickly access installed Xposed modules.</string>
     <string name="module_long_press_title">Hold a module to open its scope</string>
-    <string name="module_long_press_summary">Needs root. Hold a module to open Vector or LSPosed</string>
+    <string name="module_long_press_summary">Needs root. Hold a module to edit its scope</string>
     <string name="module_list_show_no_ui">Show modules without UI</string>
     <string name="module_list_hide_no_ui">Hide modules without UI</string>
     <string name="module_filter_title">Modules filter in app list</string>
@@ -269,4 +269,13 @@
     <string name="apps_hide_no_ui">Hide apps without UI</string>
     <string name="module_manager_title">Module manager button</string>
     <string name="module_manager_summary">Needs root. Adds a Vector or LSPosed button to the Modules page</string>
+    <string name="module_scope_enabled">Module enabled</string>
+    <string name="module_scope_recommended">Recommended</string>
+    <string name="module_scope_in">In scope</string>
+    <string name="module_scope_all">All apps</string>
+    <string name="module_scope_system">System framework</string>
+    <string name="module_scope_confirm">Changing the system scope can cause a boot loop. Continue?</string>
+    <string name="module_scope_on">On</string>
+    <string name="module_scope_off">Off</string>
+    <string name="module_scope_apps">Apps</string>
 </resources>

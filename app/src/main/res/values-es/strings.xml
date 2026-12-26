@@ -269,4 +269,13 @@
     <string name="apps_hide_no_ui">Ocultar apps sin interfaz</string>
     <string name="module_manager_title">Botón del gestor de módulos</string>
     <string name="module_manager_summary">Requiere root. Añade un botón de Vector o LSPosed a la página de módulos</string>
+    <string name="module_scope_enabled">Módulo activado</string>
+    <string name="module_scope_recommended">Recomendadas</string>
+    <string name="module_scope_in">En el ámbito</string>
+    <string name="module_scope_all">Todas</string>
+    <string name="module_scope_system">Framework del sistema</string>
+    <string name="module_scope_confirm">Cambiar el ámbito del sistema puede causar un bucle de arranque. ¿Continuar?</string>
+    <string name="module_scope_on">Activado</string>
+    <string name="module_scope_off">Desactivado</string>
+    <string name="module_scope_apps">Aplicaciones</string>
 </resources>

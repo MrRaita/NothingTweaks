@@ -269,4 +269,13 @@
     <string name="apps_hide_no_ui">Apps ohne Oberfläche ausblenden</string>
     <string name="module_manager_title">Schaltfläche für die Modulverwaltung</string>
     <string name="module_manager_summary">Root erforderlich. Fügt der Modulseite eine Vector- oder LSPosed-Schaltfläche hinzu</string>
+    <string name="module_scope_enabled">Modul aktiviert</string>
+    <string name="module_scope_recommended">Empfohlen</string>
+    <string name="module_scope_in">Im Bereich</string>
+    <string name="module_scope_all">Alle Apps</string>
+    <string name="module_scope_system">System-Framework</string>
+    <string name="module_scope_confirm">Änderungen am Systembereich können eine Bootschleife auslösen. Fortfahren?</string>
+    <string name="module_scope_on">Ein</string>
+    <string name="module_scope_off">Aus</string>
+    <string name="module_scope_apps">Apps</string>
 </resources>

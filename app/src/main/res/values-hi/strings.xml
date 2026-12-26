@@ -269,4 +269,13 @@
     <string name="apps_hide_no_ui">बिना UI वाले ऐप छिपाएँ</string>
     <string name="module_manager_title">मॉड्यूल मैनेजर बटन</string>
     <string name="module_manager_summary">रूट ज़रूरी है। मॉड्यूल पेज पर Vector या LSPosed बटन जोड़ता है</string>
+    <string name="module_scope_enabled">मॉड्यूल चालू</string>
+    <string name="module_scope_recommended">सुझाए गए</string>
+    <string name="module_scope_in">स्कोप में</string>
+    <string name="module_scope_all">सभी ऐप</string>
+    <string name="module_scope_system">सिस्टम फ़्रेमवर्क</string>
+    <string name="module_scope_confirm">सिस्टम स्कोप बदलने से बूट लूप हो सकता है। जारी रखें?</string>
+    <string name="module_scope_on">चालू</string>
+    <string name="module_scope_off">बंद</string>
+    <string name="module_scope_apps">ऐप</string>
 </resources>

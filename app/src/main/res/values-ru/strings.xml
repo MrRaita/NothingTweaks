@@ -269,4 +269,13 @@
     <string name="apps_hide_no_ui">Скрыть приложения без интерфейса</string>
     <string name="module_manager_title">Кнопка менеджера модулей</string>
     <string name="module_manager_summary">Нужен root. Добавляет кнопку Vector или LSPosed на страницу модулей</string>
+    <string name="module_scope_enabled">Модуль включён</string>
+    <string name="module_scope_recommended">Рекомендуемые</string>
+    <string name="module_scope_in">В области</string>
+    <string name="module_scope_all">Все</string>
+    <string name="module_scope_system">Системный фреймворк</string>
+    <string name="module_scope_confirm">Изменение системной области может вызвать циклическую перезагрузку. Продолжить?</string>
+    <string name="module_scope_on">Вкл.</string>
+    <string name="module_scope_off">Выкл.</string>
+    <string name="module_scope_apps">Приложения</string>
 </resources>

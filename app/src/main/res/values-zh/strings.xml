@@ -269,4 +269,13 @@
     <string name="apps_hide_no_ui">隐藏无界面的应用</string>
     <string name="module_manager_title">模块管理器按钮</string>
     <string name="module_manager_summary">需要 root 权限。在模块页面添加 Vector 或 LSPosed 按钮</string>
+    <string name="module_scope_enabled">启用模块</string>
+    <string name="module_scope_recommended">推荐</string>
+    <string name="module_scope_in">作用域内</string>
+    <string name="module_scope_all">所有应用</string>
+    <string name="module_scope_system">系统框架</string>
+    <string name="module_scope_confirm">更改系统作用域可能导致无限重启。是否继续？</string>
+    <string name="module_scope_on">已开启</string>
+    <string name="module_scope_off">已关闭</string>
+    <string name="module_scope_apps">应用</string>
 </resources>

@@ -269,4 +269,13 @@
     <string name="apps_hide_no_ui">UIのないアプリを非表示</string>
     <string name="module_manager_title">モジュールマネージャーボタン</string>
     <string name="module_manager_summary">root権限が必要です。モジュール画面にVectorまたはLSPosedのボタンを追加します</string>
+    <string name="module_scope_enabled">モジュールを有効化</string>
+    <string name="module_scope_recommended">推奨</string>
+    <string name="module_scope_in">スコープ内</string>
+    <string name="module_scope_all">すべて</string>
+    <string name="module_scope_system">システムフレームワーク</string>
+    <string name="module_scope_confirm">システムのスコープ変更は起動ループの原因になることがあります。続行しますか？</string>
+    <string name="module_scope_on">オン</string>
+    <string name="module_scope_off">オフ</string>
+    <string name="module_scope_apps">アプリ</string>
 </resources>

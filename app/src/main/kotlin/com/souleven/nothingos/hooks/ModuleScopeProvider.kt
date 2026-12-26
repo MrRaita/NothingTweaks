@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Binder
 import android.os.Bundle
 import android.os.Process
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlin.concurrent.thread
 
 /** Lets the Settings process (system uid) open a module's scope page with this app's root grant. */
@@ -39,6 +41,7 @@ class ModuleScopeProvider : ContentProvider() {
             context?.getSharedPreferences("module_order", 0)?.edit()?.putString("supported_on", ModuleSupport.stamp(context!!))?.apply()
             return null
         }
+        if (method.startsWith("scope_")) return scope(method, arg, extras)
         if (method != "open") return null
         val pkg = arg?.takeIf { it.matches(Regex("[A-Za-z0-9_.]*")) } ?: return null
         val target = if (pkg.isEmpty()) "" else "-d module://$pkg:0" // empty: manager home
@@ -54,6 +57,46 @@ class ModuleScopeProvider : ContentProvider() {
         thread { runCatching { Runtime.getRuntime().exec(arrayOf("su", "-c", script)).waitFor() } }
         return null
     }
+
+    /** Vector's CLI only; "ok" stays false elsewhere and the caller opens the manager instead. */
+    private fun scope(method: String, arg: String?, extras: Bundle?): Bundle {
+        val safe = Regex("[A-Za-z0-9_.]+")
+        val result = Bundle()
+        val module = arg?.takeIf { it.matches(safe) } ?: return result
+        val target = extras?.getString("target")?.takeIf { it.matches(safe) }
+        val on = extras?.getBoolean("on") == true
+        runCatching {
+            when (method) {
+                "scope_get" -> {
+                    var listed: JSONArray? = null
+                    val query = thread { listed = runCatching { cli("modules ls") }.getOrNull() }
+                    val scope = cli("scope ls $module")
+                    query.join()
+                    val modules = listed!!
+                    result.putBoolean("enabled", (0 until modules.length()).map { modules.getJSONObject(it) }
+                        .any { it.getString("PACKAGE") == module && it.getString("STATUS") == "enabled" })
+                    result.putStringArrayList("scope", ArrayList((0 until scope.length())
+                        .map { scope.getJSONObject(it) }
+                        .filter { it.getInt("USER_ID") == 0 }
+                        .map { it.getString("APP_PACKAGE") }))
+                }
+                "scope_enable" -> run("modules ${if (on) "enable" else "disable"} $module")
+                "scope_set" -> run("scope ${if (on) "add" else "rm"} $module ${target!!}/0")
+                else -> return result
+            }
+            result.putBoolean("ok", true)
+        }
+        return result
+    }
+
+    private fun run(command: String): String {
+        val process = Runtime.getRuntime().exec(arrayOf("su", "-c", "/data/adb/lspd/cli --json $command"))
+        val output = process.inputStream.bufferedReader().readText()
+        check(process.waitFor() == 0 && JSONObject(output).optBoolean("success", true))
+        return output
+    }
+
+    private fun cli(command: String): JSONArray = JSONObject(run(command)).getJSONArray("data")
 
     override fun onCreate() = true
     override fun query(u: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?) = null

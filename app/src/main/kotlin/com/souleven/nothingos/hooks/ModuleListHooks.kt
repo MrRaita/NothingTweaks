@@ -4,6 +4,12 @@ import android.app.Activity
 import android.app.AndroidAppHelper
 import android.content.Context
 import android.content.Intent
+import java.util.concurrent.TimeUnit
+import android.widget.ImageButton
+import android.widget.FrameLayout
+import android.view.Gravity
+import android.graphics.drawable.GradientDrawable
+import android.content.res.Configuration
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
@@ -58,6 +64,7 @@ class ModuleListHooks : HookModule {
     }
 
     private val ui = SettingsHooks()
+    private var scopes: ModuleScopeList? = null
     @Volatile private var pending = false
     @Volatile private var ours = false
     @Volatile private var selected = -1
@@ -184,7 +191,9 @@ class ModuleListHooks : HookModule {
                 currentSpa = activity
                 if (pending) intent.putExtra(ROW_KEY, true)
                 pending = false
-                ours = intent.getBooleanExtra(ROW_KEY, false)
+                scopes?.track(param.thisObject as Activity)
+                // a scope page keeps the stock menu and pill, so it is not "ours"
+                ours = scopes?.session == null && intent.getBooleanExtra(ROW_KEY, false)
             }
         }
         XposedBridge.hookAllMethods(spa, "onCreate", track)
@@ -227,7 +236,11 @@ class ModuleListHooks : HookModule {
         // the touch is released for the finger, and the row fires while it is still down.
         XposedBridge.hookAllMethods(spa, "onCreate", object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
-                if (longPress) watchHolds(param.thisObject as Activity)
+                val activity = param.thisObject as Activity
+                if (scopes?.session != null) addOpenButton(activity, scopes!!.session!!.module)
+                if (!longPress) return
+                watchHolds(activity)
+                if (ours) scopes?.prefetch(activity)
             }
         })
 
@@ -267,15 +280,49 @@ class ModuleListHooks : HookModule {
             menuItem.invoke(p.args[0], label, true, click, p.args[1], 0, 0)
         })
 
+        runCatching { scopes = ModuleScopeList(cl) }
+            .onFailure { XposedBridge.log("NothingTweaks: [ModuleList] no scope page: $it") }
+        fun current(model: Any?) = scopes?.of(model)
+        // added before the hooks below, which return early when there is no scope page
+        hook(page, before = page@{ p ->
+            p.args[0] = (current(p.args[1]) ?: return@page).label
+            p.args[3] = true // noMoreOptions: no three-dot menu on a scope page
+            val session = current(p.args[1])!!
+            val activity = currentSpa ?: return@page
+            // args[7] is the header slot; clearing bits 3 and 7 keeps both values from being defaulted
+            p.args[7] = scopes!!.header(page.parameterTypes[7], session, activity,
+                string(R.string.module_scope_enabled), string(R.string.module_scope_on),
+                string(R.string.module_scope_off), string(R.string.module_scope_apps))
+            p.args[11] = (p.args[11] as Int) and ((1 shl 3) or (1 shl 7)).inv()
+        })
+        hook(options, after = opts@{ p ->
+            val session = current(p.thisObject) ?: return@opts
+            p.result = scopes!!.filters(session).map { option.newInstance(it.first, string(it.second)) }
+        })
+        hook(item, before = row@{ p ->
+            val session = current(p.thisObject) ?: return@row
+            val activity = currentSpa ?: return@row
+            scopes!!.draw(session, activity, p.args[0]!!, p.args[1], string(R.string.module_scope_confirm))
+            p.result = null
+        })
+
         hook(page, before = { p -> if (ours) p.args[0] = string(R.string.module_list_title) })
         hook(spinner, before = { p -> if (ours) p.args[0] = emptyList<Any>() })
         hook(options, after = hook@{ p ->
             val list = (p.result as List<*>).toMutableList()
-            if (!ours && !filterOn) return@hook
+            if (scopes?.of(p.thisObject) != null || (!ours && !filterOn)) return@hook
             list.add(if (ours) 0 else list.size, option.newInstance(OPTION, string(R.string.module_list_title)))
             p.result = list
         })
-        hook(filter, before = { p ->
+        hook(filter, before = scoped@{ p ->
+            val session = scopes?.of(p.thisObject)
+            if (session != null) {
+                p.result = filtered(p.args[2]!!, filter.returnType) { _, info ->
+                    session.ready.await(10, TimeUnit.SECONDS)
+                    scopes!!.keep(session, p.args[1] as Int, info)
+                }
+                return@scoped
+            }
             selected = p.args[1] as Int
             if (selected == OPTION) {
                 p.result = modulesOnly(p.args[2]!!, filter.returnType)
@@ -299,7 +346,13 @@ class ModuleListHooks : HookModule {
                 if (SystemClock.uptimeMillis() - firedAt < 600) {
                     firedAt = 0L
                     XposedBridge.log("NothingTweaks: [ModuleList] long press on $pkg")
-                    openManager(context, pkg)
+                    currentSpa?.let { activity ->
+                        val list = scopes
+                        if (list == null) openManager(activity, pkg) else list.open(activity, pkg, {
+                            pending = true
+                            XposedHelpers.callStaticMethod(activity.javaClass, "I0", activity, "AllAppList")
+                        }) { openManager(activity, pkg) }
+                    }
                     return@newProxyInstance null
                 }
                 val intent = runCatching { target(context.packageManager, pkg) }.getOrNull()
@@ -341,14 +394,15 @@ class ModuleListHooks : HookModule {
         hasManagerButton = true
         hook(search, before = before@{ p ->
             // odd "changed" = the search button recomposing alone; our button is not part of that scope
-            if (!ours || !managerOn || (p.args[2] as Int) and 1 != 0) return@before
+            val scoped = scopes?.session?.module
+            if ((scoped == null && (!ours || !managerOn)) || (p.args[2] as Int) and 1 != 0) return@before
             val context = currentSpa ?: return@before
             val drawable = moduleContext().getDrawable(R.drawable.ic_module_list)?.mutate() ?: return@before
             val label = string(R.string.module_open_manager)
             val clickType = button.parameterTypes[0]
             val click = Proxy.newProxyInstance(clickType.classLoader, arrayOf(clickType)) { me, m, args ->
                 if (m.declaringClass == Any::class.java) return@newProxyInstance identity(me, m, args)
-                openManager(context, "")
+                openManager(context, scoped.orEmpty())
                 null
             }
             val contentType = button.parameterTypes[6]
@@ -369,6 +423,16 @@ class ModuleListHooks : HookModule {
     private fun watchHolds(activity: Activity) {
         val original = activity.window.callback ?: return
         activity.window.callback = object : Window.Callback by original {
+            override fun onWindowFocusChanged(hasFocus: Boolean) {
+                original.onWindowFocusChanged(hasFocus)
+                if (!hasFocus) return
+                runCatching {
+                    scopes?.track(activity)
+                    ours = scopes?.session == null && activity.intent.getBooleanExtra(ROW_KEY, false)
+                    currentSpa = activity
+                }.onFailure { XposedBridge.log(it) }
+            }
+
             override fun dispatchTouchEvent(event: MotionEvent): Boolean =
                 runCatching { onTouch(activity, event) }.getOrDefault(false) || original.dispatchTouchEvent(event)
         }
@@ -412,6 +476,31 @@ class ModuleListHooks : HookModule {
         val status = activity.window.decorView.rootWindowInsets
             ?.getInsets(WindowInsets.Type.statusBars())?.top ?: 0
         return y < status + 72 * activity.resources.displayMetrics.density
+    }
+
+    /** Round button at the bottom right of a scope page that opens the module itself. */
+    private fun addOpenButton(activity: Activity, module: String) {
+        val intent = target(activity.packageManager, module) ?: return
+        val dp = activity.resources.displayMetrics.density
+        val dark = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val button = ImageButton(activity).apply {
+            setImageDrawable(moduleContext().getDrawable(R.drawable.ic_module_open))
+            setColorFilter(activity.getColor(
+                if (dark) android.R.color.system_accent1_100 else android.R.color.system_accent1_900))
+            background = GradientDrawable().apply {
+                cornerRadius = 18 * dp
+                setColor(activity.getColor(
+                    if (dark) android.R.color.system_accent1_700 else android.R.color.system_accent1_100))
+            }
+            elevation = 6 * dp
+            setOnClickListener {
+                runCatching { activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+        }
+        val params = FrameLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt(), Gravity.BOTTOM or Gravity.END)
+        params.setMargins(0, 0, (24 * dp).toInt(), (72 * dp).toInt())
+        activity.window.decorView.post { activity.addContentView(button, params) }
     }
 
     private fun cancelHold() {
