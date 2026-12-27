@@ -254,7 +254,7 @@
     <string name="module_list_title">Módulos</string>
     <string name="module_list_summary">Accede rápidamente a los módulos Xposed instalados.</string>
     <string name="module_long_press_title">Mantener pulsado para abrir el ámbito</string>
-    <string name="module_long_press_summary">Requiere root. Mantén pulsado un módulo para abrir Vector o LSPosed</string>
+    <string name="module_long_press_summary">Mantén pulsado un módulo para abrir su ámbito en ModPanel</string>
     <string name="module_list_show_no_ui">Mostrar módulos sin interfaz</string>
     <string name="module_list_hide_no_ui">Ocultar módulos sin interfaz</string>
     <string name="module_filter_title">Filtro de módulos en la lista de apps</string>
@@ -269,4 +269,5 @@
     <string name="apps_hide_no_ui">Ocultar apps sin interfaz</string>
     <string name="module_manager_title">Botón del gestor de módulos</string>
     <string name="module_manager_summary">Requiere root. Añade un botón de Vector o LSPosed a la página de módulos</string>
+    <string name="module_modpanel_missing">ModPanel no está instalado</string>
 </resources>

@@ -254,7 +254,7 @@
     <string name="module_list_title">मॉड्यूल</string>
     <string name="module_list_summary">इंस्टॉल किए गए Xposed मॉड्यूल तक तुरंत पहुँचें।</string>
     <string name="module_long_press_title">दबाकर रखने पर स्कोप खोलें</string>
-    <string name="module_long_press_summary">रूट ज़रूरी है। Vector या LSPosed खोलने के लिए मॉड्यूल को दबाकर रखें</string>
+    <string name="module_long_press_summary">मॉड्यूल को दबाकर रखने पर उसका स्कोप ModPanel में खुलता है</string>
     <string name="module_list_show_no_ui">बिना UI वाले मॉड्यूल दिखाएँ</string>
     <string name="module_list_hide_no_ui">बिना UI वाले मॉड्यूल छिपाएँ</string>
     <string name="module_filter_title">ऐप सूची में मॉड्यूल फ़िल्टर</string>
@@ -269,4 +269,5 @@
     <string name="apps_hide_no_ui">बिना UI वाले ऐप छिपाएँ</string>
     <string name="module_manager_title">मॉड्यूल मैनेजर बटन</string>
     <string name="module_manager_summary">रूट ज़रूरी है। मॉड्यूल पेज पर Vector या LSPosed बटन जोड़ता है</string>
+    <string name="module_modpanel_missing">ModPanel इंस्टॉल नहीं है</string>
 </resources>

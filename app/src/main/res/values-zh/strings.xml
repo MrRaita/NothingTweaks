@@ -254,7 +254,7 @@
     <string name="module_list_title">模块</string>
     <string name="module_list_summary">快速访问已安装的 Xposed 模块。</string>
     <string name="module_long_press_title">长按打开作用域</string>
-    <string name="module_long_press_summary">需要 root 权限。长按模块即可打开 Vector 或 LSPosed</string>
+    <string name="module_long_press_summary">长按模块即可在 ModPanel 中打开作用域</string>
     <string name="module_list_show_no_ui">显示无界面的模块</string>
     <string name="module_list_hide_no_ui">隐藏无界面的模块</string>
     <string name="module_filter_title">应用列表中的模块筛选</string>
@@ -269,4 +269,5 @@
     <string name="apps_hide_no_ui">隐藏无界面的应用</string>
     <string name="module_manager_title">模块管理器按钮</string>
     <string name="module_manager_summary">需要 root 权限。在模块页面添加 Vector 或 LSPosed 按钮</string>
+    <string name="module_modpanel_missing">未安装 ModPanel</string>
 </resources>

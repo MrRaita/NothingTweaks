@@ -997,7 +997,7 @@ object SettingsBuilder {
                     ?: (newValObj as? String)?.toBooleanStrictOrNull()
                     ?: (newValObj as? Number)?.let { it.toInt() != 0 }
                     ?: false
-                if ((key == "pref_module_long_press" || key == "pref_module_manager") && newVal) {
+                if (key == "pref_module_manager" && newVal) {
                     ModuleRoot.request(context) {
                         RemotePreferenceProvider.putPrefBoolean(context, key, true)
                         setSwitchChecked(pref, true)

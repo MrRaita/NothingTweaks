@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.AndroidAppHelper
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
+import android.net.Uri
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
@@ -299,7 +301,7 @@ class ModuleListHooks : HookModule {
                 if (SystemClock.uptimeMillis() - firedAt < 600) {
                     firedAt = 0L
                     XposedBridge.log("NothingTweaks: [ModuleList] long press on $pkg")
-                    openManager(context, pkg)
+                    openScope(context, pkg)
                     return@newProxyInstance null
                 }
                 val intent = runCatching { target(context.packageManager, pkg) }.getOrNull()
@@ -412,6 +414,15 @@ class ModuleListHooks : HookModule {
         val status = activity.window.decorView.rootWindowInsets
             ?.getInsets(WindowInsets.Type.statusBars())?.top ?: 0
         return y < status + 72 * activity.resources.displayMetrics.density
+    }
+
+    /** The module's scope page lives in ModPanel; no root is needed to open it. */
+    private fun openScope(context: Context, pkg: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("modpanel://module/$pkg"))
+            .setPackage("dev.raita.modpanel").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }.onFailure {
+            Toast.makeText(context, string(R.string.module_modpanel_missing), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun cancelHold() {

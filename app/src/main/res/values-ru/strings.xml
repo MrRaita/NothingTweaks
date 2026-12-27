@@ -254,7 +254,7 @@
     <string name="module_list_title">Модули</string>
     <string name="module_list_summary">Быстрый доступ к установленным модулям Xposed.</string>
     <string name="module_long_press_title">Удержание открывает область действия</string>
-    <string name="module_long_press_summary">Нужен root. Удерживайте модуль, чтобы открыть Vector или LSPosed</string>
+    <string name="module_long_press_summary">Удерживайте модуль, чтобы открыть область в ModPanel</string>
     <string name="module_list_show_no_ui">Показывать модули без интерфейса</string>
     <string name="module_list_hide_no_ui">Скрыть модули без интерфейса</string>
     <string name="module_filter_title">Фильтр модулей в списке приложений</string>
@@ -269,4 +269,5 @@
     <string name="apps_hide_no_ui">Скрыть приложения без интерфейса</string>
     <string name="module_manager_title">Кнопка менеджера модулей</string>
     <string name="module_manager_summary">Нужен root. Добавляет кнопку Vector или LSPosed на страницу модулей</string>
+    <string name="module_modpanel_missing">ModPanel не установлен</string>
 </resources>

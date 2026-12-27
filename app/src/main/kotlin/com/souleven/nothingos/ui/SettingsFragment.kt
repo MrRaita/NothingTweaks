@@ -77,13 +77,6 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             }
             false
         }
-        findPreference<SwitchPreferenceCompat>("pref_module_long_press")?.setOnPreferenceChangeListener { p, value ->
-            if (value == false) return@setOnPreferenceChangeListener true
-            com.souleven.nothingos.hooks.ModuleRoot.request(p.context) {
-                (p as SwitchPreferenceCompat).isChecked = true
-            }
-            false
-        }
 
         // only offer these on a Settings build where the hooks matched (reported by the hook)
         val matched = context?.getSharedPreferences("module_order", 0)?.getString("supported_on", null)
