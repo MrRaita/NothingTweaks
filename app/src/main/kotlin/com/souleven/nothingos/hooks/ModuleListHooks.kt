@@ -46,6 +46,8 @@ class ModuleListHooks : HookModule {
 
         @Volatile var supported = false // true once every obfuscated class matched
         const val ROW_KEY = "top_level_nt_module_list"
+        /** Kept on the activity's intent: survives recreate(), gone once the app list is closed. */
+        private const val HIDE_NO_UI = "nt_hide_no_ui"
         private const val OPTION = 1000
         private const val SPA = "com.android.settings.spa.SpaActivity"
         private const val APP = "com.android.settingslib.spaprivileged."
@@ -253,13 +255,13 @@ class ModuleListHooks : HookModule {
         hook(resetItem, before = toggle@{ p ->
             if (ours || !uiMenu) return@toggle
             val activity = currentSpa ?: return@toggle
-            val showAll = local(activity).getBoolean("show_all_list", true)
-            val label = string(if (showAll) R.string.apps_hide_no_ui else R.string.apps_show_no_ui)
+            val hiding = activity.intent.getBooleanExtra(HIDE_NO_UI, false)
+            val label = string(if (hiding) R.string.apps_show_no_ui else R.string.apps_hide_no_ui)
             val type = menuItem.parameterTypes[2]
             val click = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { me, m, args ->
                 if (m.declaringClass == Any::class.java) return@newProxyInstance identity(me, m, args)
                 runCatching {
-                    local(activity).edit().putBoolean("show_all_list", !showAll).apply()
+                    activity.intent.putExtra(HIDE_NO_UI, !hiding)
                     activity.recreate()
                 }
                 null
@@ -510,7 +512,7 @@ class ModuleListHooks : HookModule {
     }
 
     private fun hideInList(): Boolean = uiMenu &&
-        currentSpa?.let { !local(it).getBoolean("show_all_list", true) } == true
+        currentSpa?.intent?.getBooleanExtra(HIDE_NO_UI, false) == true
 
     // the Modules page hides screenless modules by default, the normal app list shows them
     private fun modulesOnly(flow: Any, type: Class<*>): Any = filtered(flow, type) { context, info ->
