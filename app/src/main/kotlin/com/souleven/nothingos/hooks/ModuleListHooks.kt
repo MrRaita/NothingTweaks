@@ -251,8 +251,7 @@ class ModuleListHooks : HookModule {
 
         // normal app list: put a "hide apps without UI" toggle between "show system" and "reset"
         hook(resetItem, before = toggle@{ p ->
-            // odd "changed" = that item recomposing alone; our toggle is not part of its scope
-            if (ours || !uiMenu || (p.args[2] as Int) and 1 != 0) return@toggle
+            if (ours || !uiMenu) return@toggle
             val activity = currentSpa ?: return@toggle
             val showAll = local(activity).getBoolean("show_all_list", true)
             val label = string(if (showAll) R.string.apps_hide_no_ui else R.string.apps_show_no_ui)
@@ -267,6 +266,10 @@ class ModuleListHooks : HookModule {
             }
             menuItem.isAccessible = true
             menuItem.invoke(p.args[0], label, true, click, p.args[1], 0, 0)
+            // This is a lambda body without a group of its own, so our item counts as its output. When
+            // nothing changed it would call skipToGroupEnd(), which throws once anything was emitted.
+            // Clearing the "same lambda" bit makes it run its body instead of skipping.
+            p.args[2] = (p.args[2] as Int) and 0x10.inv()
         })
 
         hook(page, before = { p -> if (ours) p.args[0] = string(R.string.module_list_title) })
